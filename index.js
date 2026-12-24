@@ -25,7 +25,8 @@ export class GstFiling {
 
   /** Everything runs in test mode until you pass `live: true`. */
   constructor({ apiKey, gstin, ewayBill, eInvoice, ...options } = {}) {
-    if (!apiKey) throw new TypeError("GstFiling needs an apiKey");
+    // fetch prints a key that has a line break in it, for example from a badly pasted .env.
+    if (typeof apiKey !== "string" || !/^[\x21-\x7e]+$/.test(apiKey)) throw new TypeError("GstFiling needs an apiKey without spaces or line breaks");
     this.#apiKey = apiKey;
     this.#gstin = gstin;
     this.#logins = { ewayBill, eInvoice };

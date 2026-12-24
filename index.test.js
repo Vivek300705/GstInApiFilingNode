@@ -109,3 +109,9 @@ test("the real API refuses a wrong key", { skip: !process.env.GSTINAPI_LIVE }, a
   const gst = new GstFiling({ ...options, apiKey: "gak_invalid", baseUrl: "https://www.gstinapi.in", timeout: 30_000 });
   await assert.rejects(gst.post("/v1/ewaybill", { payload: { docNo: "INV-1" } }), { status: 401, message: "Invalid API key" });
 });
+
+test("a key with a line break is refused without being shown", () => {
+  for (const apiKey of ["SECRET\nEXTRA", "SECRET ", "", undefined]) {
+    assert.throws(() => new GstFiling({ apiKey }), (error) => error instanceof TypeError && !String(error.stack).includes("SECRET"));
+  }
+});
